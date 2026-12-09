@@ -1,0 +1,42 @@
+**Etape 0**
+
+Que fait exactement Uvicorn ?
+-> Uvicorn est une simple interface serveur qui permet le lancement des applications de manière générale, destiné à assurer une bonne performance grâce à de nombreuses fonctionalités.
+
+Quel rôle joue FastAPI ?
+-> C'est un framework de développement des API qui requiert l'intervention du développeur pour mettre les configurations nécessaires pour le design de son API.
+
+
+Pourquoi utilise-t-on un environnement virtuel Python ?
+On l'utilise pour avoir une simulation proche à celle qu'on rencontre au moment du déploiement, ça permet de repérer de possibles fails, comme les version conflicts, ou le conflit entre la fonctionalité mise en place 
+et la version courante de l'utilisation.
+
+** Etape 1**
+
+- Quel type de structure Python utiliserais-tu pour stocker plusieurs livres et retrouver rapidement un livre par son identifiant ?
+-> Je pense à l'utilisation d'une liste qui contient les informations du livre (auteur, titre, year) qu'elles aussi peut être regroupées sous forme d'un dictionnaire.
+Typiquement on aura une liste d'éléments dont un élément {"auteur" : auteur du livre, "title" ; titre du livre, "year": Année de publication du livre par exemple}
+
+
+L'identifiant doit-il être fourni par le client ou généré par le serveur ? Pourquoi ?
+le client doit pouvoir demander un livre à partir de son identifiant. Mais cela ne signifie pas qu'il doit générer cet identifiant.
+
+Il faut distinguer deux responsabilités :
+- Création : le client envoie les informations du livre ; le serveur attribue son identifiant.
+- Consultation : le client utilise cet identifiant pour demander le livre correspondant.
+
+
+Dois-tu accepter n'importe quelle valeur pour year et title ?
+- Non, pour year ça doint être un int positif, et title un string
+
+
+Quels endpoints REST proposerais-tu pour consulter toute la collection, consulter un seul livre et créer un livre ?
+- Je vais répondre indépendemment du fait que l'API soit local ou en déploiement. normalement je vais considérer l'endpoint pour cette api 
+BookShelf/books/ ou simplement /books si on va pas faire l'extension de l'API à d'autres éléments.
+Pour récupérer un livre d'identifiant {id}, on fait simplement GET /books/{id}. 
+Pour récupérer la collection, on fait simplement  GET /books. Mais là je pense que c'est une solution provisoire qui mérite d'être améliorée si on met plusieurs livres dans le futur.
+
+
+**Usage of APIRouter**
+
+
