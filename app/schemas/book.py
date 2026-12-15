@@ -1,11 +1,5 @@
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-class BookUpdate(BaseModel):
-    title: str
-    author: str
-    year: int
-
-    model_config = ConfigDict(extra="forbid")
 
 class BookCreate(BaseModel):
     title: str = Field(min_length=1, max_length=150, examples=["Clean Code"])
@@ -25,8 +19,23 @@ class BookCreate(BaseModel):
         return input
 
 
+class BookReplace(BaseModel):
+    title: str
+    author: str
+    year: int
+
+    model_config = ConfigDict(extra="forbid")
+
+class BookUpdate(BaseModel):
+    title: str
+    author: str
+    year: int
+
+    model_config = ConfigDict(extra="forbid")
 
 class BookResponse(BaseModel):
     title: str
     author: str
     year: int
+
+    model_config = ConfigDict(from_attributes=True)

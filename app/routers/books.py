@@ -1,9 +1,30 @@
 from app.schemas.error import ErrorResponse
-from fastapi import APIRouter, Request, Response, Depends, BackgroundTasks, Path
-from app.schemas.book import BookCreate, BookUpdate, BookResponse
+from fastapi import APIRouter, Depends, Path
+from app.schemas.book import BookCreate, BookUpdate, BookReplace, BookResponse
 from app.dependencies import get_book_service
 from app.service.book_service import BookService
 from app.utils.logger import logger
+
+BOOK_NOT_FOUND_RESPONSE = {
+    404 : {"model": ErrorResponse, 
+            "description" : "Book not found in the library",
+            "content" : {
+                "application/json": {
+                    "example": {
+                        "detail": "Book with ID 42 not found"
+                    }
+                }
+            }
+    }
+}
+
+DUPLICATE_BOOK_RESPONSE = {
+    409: {
+        "model": ErrorResponse,
+        "description": "A book with this title and author already exists"
+    }
+}
+
 
 router = APIRouter(prefix="/books", tags=["Book API"])
 
@@ -14,42 +35,13 @@ def read_items(service: BookService = Depends(get_book_service)):
 @router.get("/{book_id}",
             response_model=BookResponse,
             responses={
-                404 : {"model": ErrorResponse, 
-                       "description" : "Book not found in the library",
-                       "content" : {
-                           "application/json": {
-                                "example": {
-                                    "detail": "Book with ID 42 not found"
-                                }
-                            }
-                       }
-                },
-                422 : {"description" : "Unprocessable Request",
-                       "content" : {
-                           "application/json": {
-                                "example": {
-                                    "detail": {
-                                        "type": "greater_than",
-                                        "loc": [
-                                            "path",
-                                            "book_id"
-                                        ],
-                                        "msg": "Input should be greater than 0",
-                                        "input": "-6",
-                                        "ctx": {
-                                            "gt": 0
-                                        }
-                                    }
-                               }
-                            }
-                       }
-                }
+                **BOOK_NOT_FOUND_RESPONSE,
             },
             response_description="Book successfully retrieved")
 def read_item(book_id: int = Path(
                 description="Unique identifier of the book",
                 gt = 0,
-                example=42
+                examples=[42]
               ),
               service: BookService = Depends(get_book_service)):
     return service.get_book(book_id)
@@ -64,28 +56,33 @@ def create_book(book: BookCreate,
                 service: BookService = Depends(get_book_service)):
 
     created_book = service.create_book(book)
-
     logger.info(
         "Book successfully created",
-        extra={"book_id": created_book["id"]}
+        extra={"book_id": created_book.id}
     )
-
     return created_book
 
-@router.put("/{book_id}", status_code=200, response_model=BookResponse)
+@router.put("/{book_id}",
+            status_code=200,
+            responses= {**BOOK_NOT_FOUND_RESPONSE, **DUPLICATE_BOOK_RESPONSE},
+            response_model=BookResponse)
 def replace_book(book_id: int, 
-                 book: BookCreate,
+                 book: BookReplace,
                  service: BookService = Depends(get_book_service)):
     return service.replace_book(book_id, book)
 
-@router.patch("/{book_id}", status_code=200, response_model=BookResponse)
+@router.patch("/{book_id}",
+              status_code=200,
+              responses= {**BOOK_NOT_FOUND_RESPONSE, **DUPLICATE_BOOK_RESPONSE},
+              response_model=BookResponse)
 def patch_book(book_id: int, 
                book: BookUpdate,
                service: BookService = Depends(get_book_service)):
     return service.patch_book(book_id, book)
 
-@router.delete("/{book_id}", status_code=204)
+@router.delete("/{book_id}",
+               status_code=204,
+               responses={**BOOK_NOT_FOUND_RESPONSE})
 def delete_book(book_id: int,
                 service: BookService = Depends(get_book_service)):
     service.delete_book(book_id)
-    return Response(status_code=204)
