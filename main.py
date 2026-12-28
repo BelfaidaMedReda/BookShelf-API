@@ -4,6 +4,8 @@ import httpx
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import OperationalError, SQLAlchemyError
+from app.utils import logger
 from app.utils.request_context import request_id_var
 from app.routers.books import router as books_router
 from app.routers.external import router as external_router
@@ -43,6 +45,36 @@ async def book_exception_handler(
         content={"detail": str(exc)}
     )
 
+@app.exception_handler(OperationalError)
+async def database_error_handler(
+    request: Request,
+    exc: OperationalError
+):
+    logger.error(
+        "Database operational error",
+        exc_info=exc
+    )
+
+    return JSONResponse(
+        status_code=503,
+        content={
+            "detail": "Database service is temporarily unavailable"
+        }
+    )
+
+@app.exception_handler(SQLAlchemyError)
+async def sqlalchemy_error_handler(
+    request: Request,
+    exc: SQLAlchemyError
+):
+    logger.exception("Unexpected SQLAlchemy error")
+
+    return JSONResponse(
+        status_code=500,
+        content={
+            "detail": "An internal database error occurred"
+        }
+    )
 
 @app.middleware("http")
 async def add_process_time(request: Request, call_next):

@@ -34,6 +34,7 @@ class BookUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 class BookResponse(BaseModel):
+    id: int
     title: str
     author: str
     year: int
