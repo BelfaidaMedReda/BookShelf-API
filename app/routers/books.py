@@ -1,3 +1,4 @@
+from typing import Annotated
 from app.schemas.error import ErrorResponse
 from fastapi import APIRouter, Depends, Path
 from app.schemas.book import BookCreate, BookUpdate, BookReplace, BookResponse
@@ -25,11 +26,15 @@ DUPLICATE_BOOK_RESPONSE = {
     }
 }
 
+BookId = Annotated[
+    int,
+    Path(gt=0, description="Unique identifier of the book")
+]
 
 router = APIRouter(prefix="/books", tags=["Book API"])
 
 @router.get("/", response_model=list[BookResponse])
-def read_items(service: BookService = Depends(get_book_service)):
+def read_books(service: BookService = Depends(get_book_service)):
     return service.get_all_books()
 
 @router.get("/{book_id}",
@@ -38,11 +43,7 @@ def read_items(service: BookService = Depends(get_book_service)):
                 **BOOK_NOT_FOUND_RESPONSE,
             },
             response_description="Book successfully retrieved")
-def read_item(book_id: int = Path(
-                description="Unique identifier of the book",
-                gt = 0,
-                examples=[42]
-              ),
+def read_book(book_id: BookId,
               service: BookService = Depends(get_book_service)):
     return service.get_book(book_id)
 
@@ -66,7 +67,7 @@ def create_book(book: BookCreate,
             status_code=200,
             responses= {**BOOK_NOT_FOUND_RESPONSE, **DUPLICATE_BOOK_RESPONSE},
             response_model=BookResponse)
-def replace_book(book_id: int, 
+def replace_book(book_id: BookId, 
                  book: BookReplace,
                  service: BookService = Depends(get_book_service)):
     return service.replace_book(book_id, book)
@@ -75,7 +76,7 @@ def replace_book(book_id: int,
               status_code=200,
               responses= {**BOOK_NOT_FOUND_RESPONSE, **DUPLICATE_BOOK_RESPONSE},
               response_model=BookResponse)
-def patch_book(book_id: int, 
+def patch_book(book_id: BookId, 
                book: BookUpdate,
                service: BookService = Depends(get_book_service)):
     return service.patch_book(book_id, book)
@@ -83,6 +84,6 @@ def patch_book(book_id: int,
 @router.delete("/{book_id}",
                status_code=204,
                responses={**BOOK_NOT_FOUND_RESPONSE})
-def delete_book(book_id: int,
+def delete_book(book_id: BookId,
                 service: BookService = Depends(get_book_service)):
     service.delete_book(book_id)
